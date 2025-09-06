@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>إزالة الخلفية</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f8f8;
+      text-align: center;
+      padding: 30px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: inline-block;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background: #007bff;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #result img {
+      margin-top: 20px;
+      max-width: 100%;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #downloadBtn {
+      display: none;
+      margin-top: 15px;
+      background: #28a745;
+    }
+    #downloadBtn:hover {
+      background: #1e7e34;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🖼️ أداة إزالة الخلفية</h2>
+    <form id="uploadForm">
+      <input type="file" id="imageInput" accept="image/*" required>
+      <button type="submit">إزالة الخلفية</button>
+    </form>
+    <div id="result">
+      <p>النتيجة هتظهر هنا 👇</p>
+      <img id="outputImage" alt="">
+      <a id="downloadBtn" download="no-bg.png">تحميل الصورة</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const file = document.getElementById("imageInput").files[0];
+      if (!file) {
+        alert("اختار صورة الأول");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image_file", file);
+
+      try {
+        const res = await fetch("https://api.backgroundremover.com/v1/remove", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer K1SbzUWBByqiJNZD1D6berDi"
+          },
+          body: formData
+        });
+
+        if (!res.ok) {
+          alert("في مشكلة: " + res.statusText);
+          return;
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        // عرض الصورة
+        const outputImage = document.getElementById("outputImage");
+        outputImage.src = url;
+
+        // تفعيل زر التحميل
+        const downloadBtn = document.getElementById("downloadBtn");
+        downloadBtn.href = url;
+        downloadBtn.style.display = "inline-block";
+
+      } catch (err) {
+        alert("حصل خطأ في الاتصال: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
